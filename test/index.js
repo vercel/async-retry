@@ -110,6 +110,29 @@ test('return non-async', async t => {
   t.deepEqual(5, val);
 });
 
+test('calls onRetry before the next attempt', async t => {
+  const events = [];
+  const error = new Error('retry');
+
+  await retry(
+    (bail, attempt) => {
+      events.push(attempt);
+      if (attempt === 1) {
+        throw error;
+      }
+      return 'done';
+    },
+    {
+      retries: 1,
+      minTimeout: 1,
+      randomize: false,
+      onRetry: err => events.push(err)
+    }
+  );
+
+  t.deepEqual(events, [1, error, 2]);
+});
+
 test('with number of retries', async t => {
   let retries = 0;
 
